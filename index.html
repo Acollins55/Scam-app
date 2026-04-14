@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scam Safety Checker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(255,255,255,0.08);
+      --shadow: 0 10px 30px rgba(0,0,0,0.25);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #020617 0%, #0f172a 40%, #111827 100%);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(34,197,94,0.18), rgba(59,130,246,0.18));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 24px;
+      padding: 28px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.05;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+      max-width: 760px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+    }
+
+    .card {
+      background: rgba(17,24,39,0.96);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .card h2, .card h3 {
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin: 14px 0 8px;
+    }
+
+    textarea, select, input {
+      width: 100%;
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 220px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .primary { background: linear-gradient(135deg, #22c55e, #16a34a); color: white; }
+    .secondary { background: #243145; color: white; }
+    .danger { background: #3b1117; color: #fecaca; }
+
+    .scoreBox {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.06));
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .scoreNum {
+      font-size: 44px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .low { background: rgba(34,197,94,0.15); color: #86efac; }
+    .medium { background: rgba(245,158,11,0.15); color: #fcd34d; }
+    .high { background: rgba(239,68,68,0.15); color: #fca5a5; }
+
+    .sectionTitle {
+      margin: 18px 0 10px;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #93c5fd;
+    }
+
+    ul {
+      padding-left: 18px;
+      margin: 8px 0;
+    }
+
+    li {
+      margin: 8px 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .historyItem {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .small {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .footerNote {
+      margin-top: 18px;
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
+    .badgeRow {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      color: #dbeafe;
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+      .row { grid-template-columns: 1fr; }
+      .scoreBox { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Scam Safety Checker</h1>
+      <div class="subtitle">
+        Paste a suspicious text, email, DM, listing, or job message and get a scam risk score, warning signs, and safer next steps. This app runs in your browser and saves your checks on your device.
+      </div>
+      <div class="badgeRow">
+        <span class="badge">Fake jobs</span>
+        <span class="badge">Phishing</span>
+        <span class="badge">Payment scams</span>
+        <span class="badge">Rental scams</span>
+        <span class="badge">Romance scams</span>
+        <span class="badge">Marketplace scams</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Run a scam check</h2>
+
+        <label for="content">Suspicious message or listing</label>
+        <textarea id="content" placeholder="Paste the full message here...
+
+Example:
+Hi, I saw your resume online. We can hire you today. No interview needed. We will send you a check to buy your work equipment. Kindly reply with your full name, address, and bank name immediately."></textarea>
+
+        <div class="row">
+          <div>
+            <label for="sourceType">Source type</label>
+            <select id="sourceType">
+              <option value="text">Text message / SMS</option>
+              <option value="email">Email</option>
+              <option value="dm">Direct message / social media</option>
+              <option value="job">Job offer</option>
+              <option value="marketplace">Marketplace sale</option>
+              <option value="rental">Rental listing</option>
+              <option value="romance">Dating / romance</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="moneyAsked">Did they ask for money, codes, cards, or account info?</label>
+            <select id="moneyAsked">
+              <option value="no">No</option>
+              <option value="maybe">Maybe / not sure</option>
+              <option value="yes">Yes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btns">
+          <button class="primary" onclick="analyzeScam()">Analyze message</button>
+          <button class="secondary" onclick="loadExample()">Load example</button>
+          <button class="danger" onclick="clearForm()">Clear</button>
+        </div>
+
+        <div class="footerNote">
+          This is a safety helper, not legal advice or a guarantee. Always avoid sending money, codes, gift cards, or personal info until you independently verify who you are dealing with.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Results</h2>
+        <div class="scoreBox">
+          <div>
+            <div class="small">Scam risk score</div>
+            <div class="scoreNum" id="scoreNum">0</div>
+            <div id="riskPill" class="pill low">No check yet</div>
+          </div>
+          <div class="small" id="summaryText">Paste a message and tap Analyze message.</div>
+        </div>
+
+        <div class="sectionTitle">Red flags found</div>
+        <ul id="flagsList">
+          <li>No analysis yet.</li>
+        </ul>
+
+        <div class="sectionTitle">Safer next steps</div>
+        <ul id="stepsList">
+          <li>Wait for a result to see safety tips.</li>
+        </ul>
+
+        <div class="sectionTitle">Likely scam types</div>
+        <ul id="typesList">
+          <li>Run a check to classify the message.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:18px;">
+      <div class="card">
+        <h3>Saved checks</h3>
+        <div class="btns" style="margin-top:0; margin-bottom:10px;">
+          <button class="secondary" onclick="exportChecks()">Export checks</button>
+          <button class="secondary" onclick="document.getElementById('importFile').click()">Import checks</button>
+          <button class="danger" onclick="clearHistory()">Delete all</button>
+          <input type="file" id="importFile" accept="application/json" style="display:none;" onchange="importChecks(event)">
+        </div>
+        <div id="historyList" class="small">No saved checks yet.</div>
+      </div>
+
+      <div class="card">
+        <h3>Quick rules people forget</h3>
+        <ul>
+          <li>Real employers usually do not hire with no interview and then send you a check to buy equipment.</li>
+          <li>Pressure to act immediately is one of the biggest scam signs.</li>
+          <li>Gift cards, wire transfers, crypto, and payment apps are common scam payment methods because they are hard to reverse.</li>
+          <li>Never give one-time passcodes, bank login info, or remote device access to strangers.</li>
+          <li>If someone claims to be from a company, bank, landlord, buyer, or agency, verify them using contact info you find yourself.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'scamSafetyCheckerHistory';
+
+    const patterns = [
+      { regex: /gift\s*card|steam card|apple card|google play card|itunes card/i, weight: 30, flag: 'Asked for gift cards or similar payment methods.', type: 'payment scam' },
+      { regex: /wire transfer|western union|moneygram/i, weight: 28, flag: 'Requested wire transfer style payment.', type: 'payment scam' },
+      { regex: /crypto|bitcoin|usdt|ethereum/i, weight: 20, flag: 'Requested crypto payment or transfer.', type: 'payment scam' },
+      { regex: /kindly|dear beneficiary|urgent assistance/i, weight: 10, flag: 'Used wording often seen in scam messages.', type: 'general scam' },
+      { regex: /immediately|urgent|act now|today only|right away|asap/i, weight: 14, flag: 'Used urgency or pressure language.', type: 'pressure tactic' },
+      { regex: /verification code|one-time passcode|otp|security code/i, weight: 26, flag: 'Asked for a verification or login code.', type: 'account takeover' },
+      { regex: /bank account|routing number|login|password|social security|ssn/i, weight: 32, flag: 'Asked for sensitive financial or identity information.', type: 'identity theft' },
+      { regex: /click here|verify your account|suspended|locked account|confirm your identity/i, weight: 20, flag: 'Looks like phishing language.', type: 'phishing' },
+      { regex: /work from home|remote position|no interview|hired today|easy money/i, weight: 24, flag: 'Contains classic fake job offer language.', type: 'job scam' },
+      { regex: /check to buy equipment|mobile deposit|deposit the check/i, weight: 38, flag: 'Mentions a fake-check job or overpayment setup.', type: 'fake check scam' },
+      { regex: /overpay|extra amount|send the rest back|refund the difference/i, weight: 35, flag: 'Mentions overpayment and sending money back.', type: 'fake check scam' },
+      { regex: /application fee before viewing|pay before tour|out of town owner|can’t show property/i, weight: 26, flag: 'Contains rental scam warning signs.', type: 'rental scam' },
+      { regex: /soulmate|true love|military overseas|stuck abroad|need help financially/i, weight: 24, flag: 'Contains romance scam style language.', type: 'romance scam' },
+      { regex: /zelle only|cash app only|venmo friends and family|friends and family/i, weight: 16, flag: 'Requested hard-to-recover payment method.', type: 'payment scam' },
+      { regex: /screenshot your balance|screen share|remote access|download anydesk|download teamviewer/i, weight: 30, flag: 'Asked for remote access or account proof.', type: 'tech support scam' },
+      { regex: /congratulations you have won|prize claim|claim your reward|lottery/i, weight: 18, flag: 'Prize or winnings language found.', type: 'prize scam' },
+      { regex: /escort|private pics|pay deposit for meetup|content fee/i, weight: 16, flag: 'Possible adult-service payment scam language.', type: 'advance fee scam' }
+    ];
+
+    const sourceWeights = {
+      text: 4,
+      email: 6,
+      dm: 7,
+      job: 12,
+      marketplace: 10,
+      rental: 12,
+      romance: 12,
+      other: 5
+    };
+
+    function analyzeScam() {
+      const content = document.getElementById('content').value.trim();
+      const sourceType = document.getElementById('sourceType').value;
+      const moneyAsked = document.getElementById('moneyAsked').value;
+
+      if (!content) {
+        alert('Paste a suspicious message first.');
+        return;
+      }
+
+      let score = sourceWeights[sourceType] || 0;
+      const flags = [];
+      const steps = [];
+      const types = new Set();
+
+      patterns.forEach(rule => {
+        if (rule.regex.test(content)) {
+          score += rule.weight;
+          flags.push(rule.flag);
+          types.add(rule.type);
+        }
+      });
+
+      if (moneyAsked === 'yes') {
+        score += 20;
+        flags.push('They asked for money, cards, codes, or account details.');
+        types.add('advance fee scam');
+      } else if (moneyAsked === 'maybe') {
+        score += 8;
+        flags.push('There may be a request for money or sensitive information.');
+      }
+
+      const lower = content.toLowerCase();
+      const exclamations = (content.match(/!/g) || []).length;
+      if (exclamations >= 3) {
+        score += 6;
+        flags.push('Heavy punctuation and pressure styling were found.');
+      }
+      if (content.length < 30) {
+        score += 5;
+        flags.push('Very short messages can be a scam tactic when paired with pressure or links.');
+      }
+      if ((lower.match(/bank|payment|code|urgent|verify|click|deposit|refund|buy/g) || []).length >= 3) {
+        score += 8;
+        flags.push('Multiple financial or verification trigger words found.');
+      }
+
+      score = Math.min(100, score);
+
+      if (score >= 70) {
+        steps.push('Do not reply, click links, send money, or share codes.');
+        steps.push('Verify the sender using a phone number or website you look up yourself.');
+        steps.push('Block or report the sender on the platform if the message is unsolicited.');
+        steps.push('If you already paid or shared info, contact your bank or account provider immediately.');
+      } else if (score >= 40) {
+        steps.push('Pause before replying and independently verify who sent this.');
+        steps.push('Do not pay upfront or share passwords, codes, or account details.');
+        steps.push('Ask for verifiable proof and check it outside the conversation.');
+      } else {
+        steps.push('No major scam pattern was found, but still verify before sending money or information.');
+        steps.push('Look for independent contact details, real reviews, and normal payment methods.');
+      }
+
+      if (types.size === 0) types.add('unclear / needs manual review');
+      if (flags.length === 0) flags.push('No major red flags matched the built-in patterns.');
+
+      renderResult(score, flags, steps, Array.from(types), sourceType, content);
+      saveCheck({
+        date: new Date().toLocaleString(),
+        score,
+        sourceType,
+        summary: content.slice(0, 140),
+        flags,
+        types: Array.from(types)
+      });
+    }
+
+    function renderResult(score, flags, steps, types, sourceType, content) {
+      document.getElementById('scoreNum').textContent = score;
+
+      const riskPill = document.getElementById('riskPill');
+      let riskText = 'Low risk';
+      riskPill.className = 'pill low';
+      if (score >= 70) {
+        riskText = 'High risk';
+        riskPill.className = 'pill high';
+      } else if (score >= 40) {
+        riskText = 'Medium risk';
+        riskPill.className = 'pill medium';
+      }
+      riskPill.textContent = riskText;
+
+      document.getElementById('summaryText').textContent =
+        `Source: ${sourceType}. The message was scored based on pressure language, payment requests, phishing clues, fake-check clues, and common scam phrases.`;
+
+      setList('flagsList', flags);
+      setList('stepsList', steps);
+      setList('typesList', types.map(t => `Possible category: ${capitalize(t)}`));
+    }
+
+    function setList(id, items) {
+      const el = document.getElementById(id);
+      el.innerHTML = '';
+      items.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        el.appendChild(li);
+      });
+    }
+
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function loadExample() {
+      document.getElementById('content').value = 'Hello, we reviewed your resume and want to hire you immediately for a remote position. No interview is needed. We will send you a check to buy your equipment. Kindly text back your full name, address, bank name, and the verification code we send so we can complete onboarding today.';
+      document.getElementById('sourceType').value = 'job';
+      document.getElementById('moneyAsked').value = 'yes';
+    }
+
+    function clearForm() {
+      document.getElementById('content').value = '';
+      document.getElementById('sourceType').value = 'text';
+      document.getElementById('moneyAsked').value = 'no';
+      document.getElementById('scoreNum').textContent = '0';
+      document.getElementById('riskPill').className = 'pill low';
+      document.getElementById('riskPill').textContent = 'No check yet';
+      document.getElementById('summaryText').textContent = 'Paste a message and tap Analyze message.';
+      setList('flagsList', ['No analysis yet.']);
+      setList('stepsList', ['Wait for a result to see safety tips.']);
+      setList('typesList', ['Run a check to classify the message.']);
+    }
+
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCheck(check) {
+      const history = getHistory();
+      history.unshift(check);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(0, 30)));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const history = getHistory();
+      const el = document.getElementById('historyList');
+      if (!history.length) {
+        el.innerHTML = 'No saved checks yet.';
+        return;
+      }
+      el.innerHTML = history.map(item => `
+        <div class="historyItem">
+          <strong>${item.score}/100</strong> — ${item.sourceType}<br>
+          <span class="small">${item.date}</span><br>
+          <div style="margin-top:6px;">${escapeHtml(item.summary)}${item.summary.length >= 140 ? '…' : ''}</div>
+          <div class="small" style="margin-top:6px;">${item.types.map(t => capitalize(t)).join(' • ')}</div>
+        </div>
+      `).join('');
+    }
+
+    function exportChecks() {
+      const history = getHistory();
+      const blob = new Blob([JSON.stringify(history, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'scam-safety-checker-backup.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function importChecks(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!Array.isArray(data)) throw new Error('Invalid backup');
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data.slice(0, 30)));
+          renderHistory();
+          alert('Checks imported.');
+        } catch {
+          alert('That file could not be imported.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function clearHistory() {
+      if (!confirm('Delete all saved scam checks from this device?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    renderHistory();
+  </script>
+</body>
+</html>
